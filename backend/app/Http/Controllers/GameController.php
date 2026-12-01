@@ -76,7 +76,30 @@ class GameController extends Controller
                 return 'The game is not active.';
             }
 
+            $now = now()->getTimestampMs();
+            if ($game->next_attack_at_ms !== null && $now < $game->next_attack_at_ms) {
+                return 'The weapon is not ready to fire yet.';
+            }
+
             $this->simulation->fire($game);
+            $game->next_attack_at_ms = $now + config("game.weapons.{$game->weapon}.interval_ms");
+
+            return null;
+        });
+    }
+
+    public function selectWeapon(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'weapon' => ['required', Rule::in(array_keys(config('game.weapons')))],
+        ]);
+
+        return $this->applyAction($request, 'select_weapon', $data, function (Game $game) use ($data): ?string {
+            if ($game->status !== 'active') {
+                return 'The game is not active.';
+            }
+
+            $game->weapon = $data['weapon'];
 
             return null;
         });
@@ -159,6 +182,8 @@ class GameController extends Controller
             'player_x' => config('game.starting_player_x'),
             'player_y' => config('game.starting_player_y'),
             'player_facing' => 'east',
+            'weapon' => 'pistol',
+            'next_attack_at_ms' => null,
             'last_heartbeat_at' => $now,
             'simulated_at' => $now,
         ];
@@ -279,6 +304,8 @@ class GameController extends Controller
             'coins' => $game->coins,
             'damage_upgrade_level' => $game->damage_upgrade_level,
             'damage' => config('game.base_damage') + $game->damage_upgrade_level,
+            'weapon' => $game->weapon,
+            'weapons' => config('game.weapons'),
             'next_damage_upgrade_cost' => $this->damageUpgradeCost($game),
             'player' => [
                 'health' => $game->player_health,

@@ -19,8 +19,16 @@ php artisan serve
 
 For a minimal browser playtest, open `http://127.0.0.1:8000/playtest.html` after
 starting the server. Sign in or create an account, move with WASD or the arrow
-keys, and click the map or Fire to shoot. The client also supports upgrades,
-pause, resume, and restart.
+keys, choose a weapon, and hold the map or Fire to shoot. The client also
+supports upgrades, pause, resume, and restart.
+
+Open **Settings** to change keyboard controls. Each action can have two
+different keys, and a key cannot be assigned twice. Bindings are saved in the
+current browser, not the account. The defaults include WASD or arrow keys for
+movement, Space to fire, 1-3 to select weapons, U to upgrade, P to pause,
+R to resume, and N to restart. Gameplay continues while settings are open.
+Some system and browser shortcuts cannot be
+captured by the page.
 
 The default development database is SQLite. It waits up to five seconds for
 database locks and acquires write locks at the start of transactions. For a
@@ -69,12 +77,23 @@ UUID. They change an active game to paused and a paused game to active,
 respectively. Repeating an accepted action ID returns its original response;
 reusing it for another action returns HTTP 409. A paused game cannot be moved.
 
-`POST /api/game/attack` takes an `action_id` UUID and fires one projectile in
-the player's facing direction. Ammunition is unlimited. Projectiles move two
-grid steps per second, stop at obstacles or map edges, and damage zombies they
-hit. The response includes active projectiles and their speed. Movement and
-collisions advance only when game time is simulated, and accepted attack retries
-do not fire twice. A projectile hits one zombie, even if several share a cell.
+`POST /api/game/weapon` takes an `action_id` UUID and a `weapon` (`pistol`,
+`smg`, or `shotgun`). All weapons are available at no cost and can be changed
+while the game is active. Games start with a pistol, including existing saves
+after migration; restarting also selects the pistol. Weapon switching does not
+clear the previous shot's cooldown.
+
+`POST /api/game/attack` takes an `action_id` UUID and fires the selected weapon.
+The pistol fires one projectile with a 500 ms cooldown, the SMG one with a
+200 ms cooldown, and the shotgun three with a 1000 ms cooldown. Shotgun
+projectiles travel forward and in the two neighboring directions; each deals
+the current damage. The server enforces the cooldown and returns HTTP 409 for
+an early shot. Ammunition is unlimited. Projectiles move two grid steps per
+second, stop at obstacles or map edges, and damage zombies they hit. The response
+includes the selected weapon, weapon intervals, active projectiles, and their
+speed. Movement and collisions advance only when game time is simulated, and
+accepted attack retries do not fire twice. A projectile hits one zombie, even
+if several share a cell.
 
 `POST /api/game/heartbeat` takes a new `action_id` UUID on each heartbeat.
 Send a heartbeat every five seconds while playing. After 15 seconds without an

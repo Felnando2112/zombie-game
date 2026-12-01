@@ -21,6 +21,8 @@ class Game extends Model
         'player_x',
         'player_y',
         'player_facing',
+        'weapon',
+        'next_attack_at_ms',
         'last_heartbeat_at',
         'simulated_at',
     ];
@@ -39,6 +41,7 @@ class Game extends Model
             'player_max_health' => 'integer',
             'player_x' => 'float',
             'player_y' => 'float',
+            'next_attack_at_ms' => 'integer',
             'last_heartbeat_at' => 'immutable_datetime',
             'simulated_at' => 'immutable_datetime',
         ];

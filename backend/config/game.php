@@ -8,6 +8,11 @@ return [
     'starting_zombie_x' => 5,
     'starting_zombie_y' => 0,
     'base_damage' => 1,
+    'weapons' => [
+        'pistol' => ['interval_ms' => 500],
+        'smg' => ['interval_ms' => 200],
+        'shotgun' => ['interval_ms' => 1000],
+    ],
     'damage_upgrade_base_cost' => 30,
     'damage_upgrade_cost_increment' => 60,
     'heartbeat_timeout_seconds' => 15,

@@ -14,9 +14,10 @@ an isometric 2.5D view.
 The agreed mechanics and remaining starting assumptions are:
 
 - Each round contains a number of zombies; each zombie has health.
-- Players fire a gun by clicking. Each shot creates a projectile that travels
-  in the direction the player is facing and can hit a zombie or an obstacle.
-  The first gun has unlimited ammunition, and damage comes from upgrades.
+- Players can select a pistol, SMG, or shotgun and hold fire. The pistol and
+  SMG fire one projectile in the facing direction; the shotgun fires three in
+  a spread. They fire at up to 2, 5, and 1 shots per second respectively.
+  Ammunition is unlimited, and damage comes from upgrades.
 - Defeating zombies grants coins. Clearing a round unlocks the next one.
 - Players spend coins on damage upgrades between or during rounds. Upgrades
   persist until the player loses.
@@ -53,7 +54,7 @@ The agreed mechanics and remaining starting assumptions are:
 
 ### Game actions
 
-- **Fire:** create a projectile in the player's facing direction. The server
+- **Fire:** create projectiles according to the selected weapon. The server
   simulates its travel and collisions; when it hits a zombie, apply
   server-calculated damage. On defeat, award coins and spawn the next zombie or
   advance to the next round.
@@ -97,6 +98,7 @@ The agreed mechanics and remaining starting assumptions are:
 | POST | `/api/logout` | Sign out |
 | GET | `/api/game` | Get or initialize the player's game |
 | POST | `/api/game/attack` | Fire in the player's facing direction |
+| POST | `/api/game/weapon` | Select a weapon |
 | POST | `/api/game/upgrades/damage` | Buy one damage upgrade |
 | POST | `/api/game/move` | Move one step in the requested direction |
 | POST | `/api/game/pause` | Pause the active run |

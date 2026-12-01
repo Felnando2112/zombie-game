@@ -27,18 +27,33 @@ class MultiZombieSimulation
     {
         $damage = config('game.base_damage') + $game->damage_upgrade_level;
         $zombies = $game->zombies;
-        if ($this->hitAt($game, $zombies, $game->player_x, $game->player_y, $damage)) {
-            $game->zombies = array_values($zombies);
-
-            return;
+        $directions = [$game->player_facing];
+        if ($game->weapon === 'shotgun') {
+            $allDirections = array_keys(GameMap::DIRECTIONS);
+            $facing = array_search($game->player_facing, $allDirections, true);
+            if ($facing === false) {
+                throw new \LogicException('Invalid player facing direction.');
+            }
+            $directions = [
+                $allDirections[($facing + count($allDirections) - 1) % count($allDirections)],
+                $game->player_facing,
+                $allDirections[($facing + 1) % count($allDirections)],
+            ];
         }
 
-        $game->projectiles()->create([
-            'x' => $game->player_x,
-            'y' => $game->player_y,
-            'direction' => $game->player_facing,
-            'damage' => $damage,
-        ]);
+        foreach ($directions as $direction) {
+            if ($this->hitAt($game, $zombies, $game->player_x, $game->player_y, $damage)) {
+                continue;
+            }
+
+            $game->projectiles()->create([
+                'x' => $game->player_x,
+                'y' => $game->player_y,
+                'direction' => $direction,
+                'damage' => $damage,
+            ]);
+        }
+        $game->zombies = array_values($zombies);
     }
 
     public function advance(Game $game, CarbonImmutable $until): void

@@ -16,6 +16,7 @@ Route::middleware('web')->group(function () {
         Route::get('/game', [GameController::class, 'show']);
         Route::post('/game/move', [GameController::class, 'move'])->middleware('throttle:600,1');
         Route::post('/game/attack', [GameController::class, 'attack'])->middleware('throttle:600,1');
+        Route::post('/game/weapon', [GameController::class, 'selectWeapon'])->middleware('throttle:600,1');
         Route::post('/game/upgrades/damage', [GameController::class, 'upgradeDamage'])->middleware('throttle:600,1');
         Route::post('/game/pause', [GameController::class, 'pause'])->middleware('throttle:600,1');
         Route::post('/game/resume', [GameController::class, 'resume'])->middleware('throttle:600,1');
